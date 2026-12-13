@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib';
+import { slugify } from '../../consts';
+
+const posts = await getPosts();
+const used = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+<Base title="Blog" description="Notes and articles on software architecture, platform engineering, back-end and front-end.">
+  <p class="eyebrow">Blog</p>
+  <h1>Study notes & articles</h1>
+  <p class="muted">What I'm learning about architecture, platform engineering and building software.</p>
+  {used.length > 0 && (
+    <div class="tags filter">
+      <span class="tag active">All</span>
+      {used.map((t) => <a class="tag" href={`/blog/tag/${slugify(t)}/`}>{t}</a>)}
+    </div>
+  )}
+  <PostList posts={posts} />
+</Base>
+<style>
+  .filter { margin: 1.75rem 0 1.25rem; }
+  .active { background: var(--color-primary); color: var(--on-primary); }
+</style>

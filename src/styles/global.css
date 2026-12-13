@@ -1,0 +1,74 @@
+:root {
+  /* Brand palette */
+  --color-primary: #4D59D1;    /* buttons / solid fills (use white text on it) */
+  --color-secondary: #41AFB1;  /* links, focus, interactive accents */
+  --color-light: #BCE8FA;      /* light accent: tag text, highlights on dark */
+  --color-accent: #9d53a6;     /* accent: decorative highlights, borders, icons */
+
+  /* Neutrals */
+  --bg: #22222d;
+  --surface: #2a2a37;
+  --text: #ececf1;
+  --muted: #a3a3b3;
+  --border: #383847;
+
+  /* Semantic tokens (derived from the palette) */
+  --link: var(--color-secondary);
+  --focus: var(--color-secondary);
+  --primary-soft: color-mix(in srgb, var(--color-primary) 22%, var(--bg));
+  --on-primary: #ffffff;
+  /* #9d53a6 is 3.2:1 on --bg: fine for icons/borders, too low for small text */
+  --accent-text: color-mix(in srgb, var(--color-accent) 65%, #ffffff);
+
+  --radius: 10px;
+  --max: 46rem;       /* reading width */
+  --max-wide: 70rem;  /* header, footer, home grid */
+  --font: 'Plus Jakarta Sans Variable', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 var(--font);
+  font-feature-settings: 'lnum';
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+img { max-width: 100%; height: auto; }
+h1, h2, h3 { line-height: 1.25; letter-spacing: -0.015em; }
+h1 { font-size: 2.1rem; margin: 0 0 .5rem; }
+h2 { font-size: clamp(1.4rem, 1rem + 2vw, 1.75rem); margin: 3rem 0 1.15rem; }
+h3 { font-size: 1.05rem; margin: 0; }
+p { margin: 0 0 1rem; }
+code { font-family: var(--mono); font-size: .88em; }
+:not(pre) > code { background: var(--primary-soft); color: var(--color-light); padding: .1em .35em; border-radius: 5px; }
+pre { padding: 1rem 1.15rem; border-radius: var(--radius); overflow-x: auto; border: 1px solid var(--border); font-size: .85rem; line-height: 1.55; }
+.container { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+.container.wide { max-width: var(--max-wide); }
+.muted { color: var(--muted); }
+.eyebrow { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
+.tag {
+  display: inline-block; font-size: .75rem; font-weight: 500; line-height: 1;
+  padding: .38rem .6rem; border-radius: 999px; background: var(--primary-soft); color: var(--color-light);
+}
+.tag:hover { text-decoration: none; background: var(--color-primary); color: var(--on-primary); }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[data-icon] { flex-shrink: 0; }
+.with-icon { display: inline-flex; align-items: center; gap: .4em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+/* Scroll reveal: elements with [data-reveal] fade in as they enter the viewport.
+   Only active when JS has added .reveal-ready (no JS / reduced motion = always visible). */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.22, .8, .25, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }

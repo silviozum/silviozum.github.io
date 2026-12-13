@@ -1,0 +1,204 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import NeonCard from '../components/NeonCard.astro';
+import Carousel from '../components/Carousel.astro';
+import GlassCard from '../components/GlassCard.astro';
+import SkillTag from '../components/SkillTag.astro';
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { SITE, LINKS } from '../consts';
+import avatar from '../assets/silvio-avatar.jpg';
+import { getPosts } from '../lib';
+
+const latest = (await getPosts()).slice(0, 5);
+
+const skills = [
+  { group: 'Front-end', tone: 'secondary', icon: 'lucide:layout-template', items: ['VueJS', 'ReactJS', 'NuxtJS','Design Systems', 'Storybook'] },
+  { group: 'Back-end', tone: 'primary', icon: 'lucide:server', items: ['NodeJS', 'NestJS', 'Python', 'REST API', 'Microservices', 'RabbitMQ'] },
+  { group: 'Data', tone: 'light', icon: 'lucide:database', items: ['MongoDB', 'PostgreSQL', 'Redis', 'Elasticsearch'] },
+  { group: 'Cloud & DevOps', tone: 'accent', icon: 'lucide:cloud', items: ['Google Cloud Platform', 'GitHub Actions', 'Docker', 'Kubernetes'] },
+] as const;
+
+const highlights = [
+  {
+    icon: 'lucide:search',
+    title: 'Search performance with Elasticsearch',
+    text: 'Moved complex queries from MongoDB to Elasticsearch, significantly improving retrieval speed, scalability and overall system responsiveness.',
+  },
+  {
+    icon: 'lucide:layers',
+    title: 'Front-end rewrite & Design System',
+    text: 'Took part in the architecture, planning and delivery of a full Angular → Vue.js rewrite, built on a modular Design System in Storybook.',
+  },
+  {
+    icon: 'lucide:rocket',
+    title: 'CI/CD with GitHub Actions',
+    text: 'Streamlined the delivery pipeline for APIs, microservices and front-end apps, reducing deployment time and increasing reliability.',
+  },
+];
+
+---
+<Base wide>
+<div class="home">
+<div class="main-col">
+  <section class="hero" data-reveal>
+    <p class="eyebrow with-icon"><Icon name="lucide:map-pin" size={14} aria-hidden="true" />{SITE.location}</p>
+    <div class="intro">
+      <span class="avatar">
+        <Image src={avatar} alt="Photo of Silvio Freitas" width={140} height={140} densities={[1, 2]} loading="eager" />
+      </span>
+      <h1>Hi, I'm Silvio.</h1>
+    </div>
+    <p class="lead">
+      Senior Full-Stack Engineer with 10+ years of experience designing and scaling web applications, from the database to the browser.
+      Passionate about real-time data flows, event-driven architecture, and building rich, interactive interfaces.
+    </p>
+    <div class="cta">
+      {LINKS.map((l) => <a class="btn with-icon" href={l.href} rel="me noopener"><Icon name={l.icon} size={16} aria-hidden="true" />{l.label}</a>)}
+    </div>
+  </section>
+
+  <div class="about-cards" data-reveal>
+  <Carousel label="About me">
+    <NeonCard title="Summary" tone="secondary">
+      <p>
+        I'm a full-stack engineer with experience building <strong>real-time dashboards</strong>, <strong>chat features</strong> and <strong>high-traffic applications</strong> used by a large number of users, from the data layer all the way to the interface.
+        More recently, I've been building features with LLM-based integrations, orchestrating agents, and creating MCP servers for internal teams.
+      </p>
+      <p>
+        Whatever the product, I tend to keep architecture simple and well-bounded, solving today's problem while leaving room to grow.
+        That balance matters most to me in AI products, where I'm especially motivated by pushing the boundaries of what AI can do for real users, at scale.
+      </p>
+    </NeonCard>
+
+    <NeonCard title="What I study now" tone="accent">
+      <img slot="corner" class="blush" src="/img/blush.gif" alt="" width="48" height="48" loading="lazy" />
+      <p>
+        Lately I've been studying <strong>Software Architecture</strong> and <strong>Distributed Systems</strong>.
+      </p>
+      <p>
+        I'm also preparing for the <strong>Claude Certified Architect – Foundations</strong> certification, covering:
+      </p>
+      <ul class="study-topics">
+        <SkillTag>Agentic Architecture &amp; Orchestration</SkillTag>
+        <SkillTag>Claude Code Configuration &amp; Workflows</SkillTag>
+        <SkillTag>Prompt Engineering &amp; Structured Output</SkillTag>
+        <SkillTag>Tool Design &amp; MCP Integration</SkillTag>
+      </ul>
+    </NeonCard>
+  </Carousel>
+  </div>
+
+  <section data-reveal>
+    <h2>Skills</h2>
+    <div class="glass-backdrop">
+      <span class="blob b1" aria-hidden="true"></span>
+      <span class="blob b2" aria-hidden="true"></span>
+      <span class="blob b3" aria-hidden="true"></span>
+      <div class="skills">
+        {skills.map((s) => (
+          <GlassCard title={s.group} icon={s.icon} tone={s.tone}>
+            <ul class="skill-tags">{s.items.map((i) => <SkillTag>{i}</SkillTag>)}</ul>
+          </GlassCard>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>Highlights</h2>
+    <div class="cards">
+      {highlights.map((h) => (
+        <article class="card">
+          <span class="card-icon"><Icon name={h.icon} size={20} aria-hidden="true" /></span>
+          <h3>{h.title}</h3>
+          <p class="muted">{h.text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+</div>
+
+  <aside class="sidebar" aria-labelledby="latest-writing" data-reveal style="--reveal-delay: .15s">
+    <div class="sidebar-inner">
+      <p class="eyebrow with-icon"><Icon name="lucide:newspaper" size={14} aria-hidden="true" />From the blog</p>
+      <h2 id="latest-writing">Latest writing</h2>
+      <PostList posts={latest} compact />
+      <a class="all with-icon" href="/blog/">All posts<Icon name="lucide:arrow-right" size={15} aria-hidden="true" /></a>
+    </div>
+  </aside>
+</div>
+</Base>
+
+<style>
+  .about-cards { margin-top: 2.75rem; }
+  .study-topics { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: .25rem 0 0; }
+  .blush { display: block; image-rendering: pixelated; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent) 70%, transparent)); }
+  .hero { padding-bottom: .5rem; }
+  .intro { display: flex; align-items: center; gap: 1.5rem; margin: 1rem 0 .75rem; }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 3rem); margin: 0; }
+  .avatar {
+    flex-shrink: 0; display: block; width: 140px; height: 140px; padding: 4px; border-radius: 50%;
+    background: conic-gradient(from 210deg, var(--color-primary), var(--color-secondary), var(--color-light), var(--color-accent), var(--color-primary));
+  }
+  .avatar :global(img) { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--bg); }
+  @media (max-width: 480px) { .avatar { width: 96px; height: 96px; padding: 3px; } }
+  .lead { font-size: 1.2rem; color: var(--muted); max-width: 38rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: .5rem .95rem; border-radius: 999px; font-size: .9rem; font-weight: 500; }
+  .btn:hover { border-color: var(--color-secondary); color: var(--color-secondary); text-decoration: none; }
+  .btn:first-child { background: var(--color-primary); border-color: var(--color-primary); color: var(--on-primary); }
+  .btn:first-child:hover { filter: brightness(1.12); color: var(--on-primary); }
+  /* Colourful shapes behind the glass so the blur/refraction is visible. */
+  .glass-backdrop { position: relative; isolation: isolate; }
+  .blob { position: absolute; z-index: -1; border-radius: 50%; filter: blur(42px); opacity: .55; pointer-events: none; }
+  .b1 { width: 46%; aspect-ratio: 1; left: 2%; top: -6%; background: var(--color-secondary); }
+  .b2 { width: 40%; aspect-ratio: 1; right: 4%; top: 18%; background: var(--color-primary); }
+  .b3 { width: 34%; aspect-ratio: 1; left: 34%; bottom: -10%; background: var(--color-accent); }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0; }
+  .skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 520px) { .skills { grid-template-columns: 1fr; } }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+  /* Glow border: gradient hairline in the palette colours + soft outer glow. */
+  .card {
+    position: relative;
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 1.15rem 1.2rem;
+    box-shadow:
+      0 0 16px -6px color-mix(in srgb, var(--color-secondary) 55%, transparent),
+      0 0 22px -10px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--color-secondary), var(--color-primary) 50%, var(--color-accent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .card h3 { margin-bottom: .5rem; }
+  .card-icon { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 8px; margin-bottom: .8rem; background: var(--primary-soft); color: var(--color-secondary); }
+  .card p { font-size: .92rem; margin: 0; }
+  .home { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 4rem; }
+  .main-col { min-width: 0; max-width: 46rem; }
+  .sidebar-inner {
+    position: sticky; top: 5.5rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.4rem 1.4rem 1.25rem;
+  }
+  .sidebar h2 { margin: .35rem 0 .5rem; font-size: 1.15rem; }
+  .all { display: inline-block; margin-top: 1rem; font-size: .9rem; font-weight: 600; }
+  @media (max-width: 960px) {
+    .home { grid-template-columns: 1fr; gap: 0; }
+    .main-col { max-width: none; }
+    .sidebar { margin-top: 2.75rem; }
+    .sidebar-inner { position: static; }
+  }
+</style>

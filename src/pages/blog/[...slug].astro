@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib';
+import { formatDate, slugify } from '../../consts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 220));
+---
+<Base title={post.data.title} description={post.data.description} type="article">
+  <article>
+    <a class="back with-icon" href="/blog/"><Icon name="lucide:arrow-left" size={16} aria-hidden="true" />Blog</a>
+    <header>
+      <p class="eyebrow meta">
+        <span class="with-icon"><Icon name="lucide:calendar" size={13} aria-hidden="true" /><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></span>
+        <span class="with-icon"><Icon name="lucide:clock" size={13} aria-hidden="true" />{minutes} min read</span>
+        {post.data.draft && <span>DRAFT</span>}
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="muted lead">{post.data.description}</p>
+      <div class="tags">
+        {post.data.tags.map((t) => <a class="tag" href={`/blog/tag/${slugify(t)}/`}>{t}</a>)}
+      </div>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
+<style>
+  .back { font-size: .9rem; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+  header { margin: 1.5rem 0 2.5rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--border); }
+  .lead { font-size: 1.1rem; }
+  .prose :global(h2) { margin-top: 2.5rem; }
+  .prose :global(h3) { margin: 2rem 0 .75rem; font-size: 1.1rem; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3rem; margin: 0 0 1rem; }
+  .prose :global(li) { margin: .3rem 0; }
+  .prose :global(blockquote) { margin: 1.5rem 0; padding: .25rem 1.1rem; border-left: 3px solid var(--color-secondary); color: var(--muted); }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: .92rem; }
+  .prose :global(th), .prose :global(td) { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--border); }
+  .prose :global(img) { border-radius: var(--radius); }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+</style>

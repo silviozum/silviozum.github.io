@@ -1,0 +1,75 @@
+# Reading list. One entry per book.
+#   id:        unique slug (required)
+#   status:    read | reading | to-read
+#   cover:     optional image URL or path in /public (e.g. /covers/ddia.jpg).
+#              If omitted, the cover is fetched from Open Library using the ISBN.
+#   note:      optional short comment / why I recommend it
+- id: ai-engineering
+  title: AI Engineering
+  author: Chip Huyen
+  publisher: O'Reilly Media
+  year: 2024
+  isbn: "9781098166304"
+  status: reading
+  link: https://openlibrary.org/books/OL54058212M/AI_Engineering
+
+- id: fundamentals-of-software-architecture
+  title: Fundamentals of Software Architecture (2nd ed.)
+  author: Mark Richards, Neal Ford
+  publisher: O'Reilly Media
+  year: 2025
+  isbn: "9781098175511"
+  status: read
+  link: https://openlibrary.org/books/OL57549130M
+
+- id: clean-architecture
+  title: Clean Architecture
+  author: Robert C. Martin
+  publisher: Pearson Education
+  year: 2017
+  isbn: "9780134494326"
+  status: read
+  link: https://openlibrary.org/books/OL34758280M
+
+- id: software-architecture-the-hard-parts
+  title: "Software Architecture: The Hard Parts"
+  author: Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani
+  publisher: O'Reilly Media
+  year: 2021
+  isbn: "9781492086895"
+  status: to-read
+  link: https://openlibrary.org/books/OL33923823M/Software_Architecture_the_Hard_Parts
+
+- id: grokking-algorithms
+  title: Grokking Algorithms
+  author: Aditya Y. Bhargava
+  publisher: Manning Publications
+  year: 2018
+  status: read
+  link: https://openlibrary.org/books/OL59735459M
+
+- id: platform-engineering
+  title: Platform Engineering
+  author: Camille Fournier, Ian Nowland
+  publisher: O'Reilly Media
+  year: 2024
+  isbn: "9781098153649"
+  status: to-read
+
+- id: designing-data-intensive-applications
+  title: Designing Data-Intensive Applications
+  author: Martin Kleppmann
+  publisher: O'Reilly Media
+  year: 2017
+  isbn: "9781491903117"
+  status: to-read
+  link: https://openlibrary.org/books/OL36735720M/Designing_Data-Intensive_Applications
+
+- id: system-design-interview
+  title: "System Design Interview: An Insider's Guide (2nd ed.)"
+  author: Alex Xu
+  publisher: Independently Published
+  year: 2020
+  isbn: "9798664653403"
+  status: to-read
+  link: "https://openlibrary.org/books/OL30260884M/System_Design_Interview_-_an_Insider's_Guide_Second_Edition"

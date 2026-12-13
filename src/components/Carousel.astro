@@ -1,0 +1,187 @@
+---
+/**
+ * Auto-looping carousel. Each direct child of the default slot is a slide.
+ *
+ * <Carousel label="About me">            (static: changes only via dots/swipe/keys)
+ * <Carousel label="About me" autoplay>   (auto-advances every `interval` ms)
+ *   <NeonCard …/>
+ *   <NeonCard …/>
+ * </Carousel>
+ *
+ * Next slide enters from the right, previous from the left.
+ * Dots only. Autoplay is off by default; when on, it pauses on hover/focus, when the tab is hidden, and is off
+ * for users who prefer reduced motion. Height = tallest slide (no jumps).
+ */
+interface Props {
+  label: string;
+  /** Milliseconds between slides. */
+  interval?: number;
+  /** Auto-advance slides. Off by default. */
+  autoplay?: boolean;
+  class?: string;
+}
+const { label, interval = 7000, autoplay = false, class: className } = Astro.props;
+---
+<section
+  class:list={['carousel', className]}
+  data-carousel
+  data-interval={interval}
+  data-autoplay={autoplay ? 'true' : 'false'}
+  aria-roledescription="carousel"
+  aria-label={label}
+>
+  <div class="viewport">
+    <div class="track" data-track aria-live="off">
+      <slot />
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="dots" data-dots></div>
+  </div>
+</section>
+
+<script>
+  const DURATION = 600;
+
+  function initCarousel(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const dotsBox = root.querySelector<HTMLElement>('[data-dots]')!;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const interval = Number(root.dataset.interval) || 7000;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (slides.length < 2) {
+      root.querySelector('.controls')?.remove();
+      return;
+    }
+
+    let index = 0;
+    let busy = false;
+    let timer: number | undefined;
+    const autoplay = root.dataset.autoplay === 'true' && !reduceMotion;
+    let hoverPaused = false;
+
+    const dots = slides.map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot';
+      b.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      b.addEventListener('click', () => { go(i, i > index ? 'next' : 'prev'); schedule(); });
+      dotsBox.append(b);
+      return b;
+    });
+
+    slides.forEach((s, i) => {
+      s.classList.add('slide');
+      s.setAttribute('role', 'group');
+      s.setAttribute('aria-roledescription', 'slide');
+      s.setAttribute('aria-label', `${i + 1} of ${slides.length}`);
+    });
+
+    function sync() {
+      slides.forEach((s, i) => {
+        const active = i === index;
+        s.classList.toggle('is-active', active);
+        s.toggleAttribute('inert', !active);
+        s.setAttribute('aria-hidden', String(!active));
+      });
+      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === index)));
+    }
+
+    function go(to: number, dir: 'next' | 'prev') {
+      const target = (to + slides.length) % slides.length;
+      if (busy || target === index) return;
+      const from = slides[index];
+      const next = slides[target];
+      index = target;
+      sync();
+      if (reduceMotion) return;
+      busy = true;
+      from.classList.add(dir === 'next' ? 'out-left' : 'out-right');
+      next.classList.add(dir === 'next' ? 'in-right' : 'in-left');
+      window.setTimeout(() => {
+        from.classList.remove('out-left', 'out-right');
+        next.classList.remove('in-right', 'in-left');
+        busy = false;
+      }, DURATION);
+    }
+
+    const next = () => go(index + 1, 'next');
+    const prev = () => go(index - 1, 'prev');
+
+    function schedule() {
+      window.clearInterval(timer);
+      timer = undefined;
+      root.dataset.playing = String(autoplay);
+      track.setAttribute('aria-live', autoplay ? 'off' : 'polite');
+      if (autoplay && !hoverPaused && !document.hidden) timer = window.setInterval(next, interval);
+    }
+
+    root.addEventListener('mouseenter', () => { hoverPaused = true; schedule(); });
+    root.addEventListener('mouseleave', () => { hoverPaused = false; schedule(); });
+    root.addEventListener('focusin', () => { hoverPaused = true; schedule(); });
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node)) { hoverPaused = false; schedule(); }
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { next(); schedule(); }
+      if (e.key === 'ArrowLeft') { prev(); schedule(); }
+    });
+    document.addEventListener('visibilitychange', schedule);
+
+    // Swipe on touch devices
+    let startX = 0;
+    track.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); schedule(); }
+    });
+
+    sync();
+    schedule();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(initCarousel);
+</script>
+
+<style>
+  .carousel { position: relative; }
+
+  /* Room for the neon glow and floating corner decorations, clipped for the slide motion. */
+  .viewport { overflow: hidden; padding: 1.75rem 1.1rem 1.5rem; margin: -1.75rem -1.1rem -1.5rem; }
+
+  /* All slides share one grid cell: height = tallest slide, no layout jump. */
+  .track { display: grid; }
+  .track > :global(.slide) {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    align-self: stretch;
+  }
+  .track > :global(.slide.is-active),
+  .track > :global(.slide.out-left),
+  .track > :global(.slide.out-right) { visibility: visible; }
+
+  .track > :global(.in-right) { animation: slide-in-right .6s cubic-bezier(.22, .8, .25, 1) both; }
+  .track > :global(.in-left) { animation: slide-in-left .6s cubic-bezier(.22, .8, .25, 1) both; }
+  .track > :global(.out-left) { animation: slide-out-left .6s cubic-bezier(.22, .8, .25, 1) both; }
+  .track > :global(.out-right) { animation: slide-out-right .6s cubic-bezier(.22, .8, .25, 1) both; }
+
+  @keyframes slide-in-right { from { transform: translateX(calc(100% + 2.5rem)); opacity: .2; } to { transform: none; opacity: 1; } }
+  @keyframes slide-in-left { from { transform: translateX(calc(-100% - 2.5rem)); opacity: .2; } to { transform: none; opacity: 1; } }
+  @keyframes slide-out-left { from { transform: none; opacity: 1; } to { transform: translateX(calc(-100% - 2.5rem)); opacity: .2; } }
+  @keyframes slide-out-right { from { transform: none; opacity: 1; } to { transform: translateX(calc(100% + 2.5rem)); opacity: .2; } }
+
+  .controls { display: flex; justify-content: center; margin-top: 1.25rem; }
+
+  .dots { display: flex; gap: .45rem; }
+  .dots :global(.dot) {
+    width: .6rem; height: .6rem; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--border); transition: width .3s ease, background-color .3s ease;
+  }
+  .dots :global(.dot[aria-current='true']) { width: 1.6rem; background: var(--color-secondary); }
+
+  /* Without JS: show slides stacked, hide controls. */
+  .carousel:not([data-playing]) .track { gap: 1.75rem; }
+  .carousel:not([data-playing]) .track > :global(*) { grid-area: auto; visibility: visible; }
+  .carousel:not([data-playing]) .controls { display: none; }
+</style>

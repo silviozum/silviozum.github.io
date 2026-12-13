@@ -1,0 +1,61 @@
+---
+/**
+ * Text card with a subtle neon border.
+ *
+ * <NeonCard title="Summary" tone="secondary">…</NeonCard>
+ * Optional `corner` slot: content floated over the top-right corner
+ * (e.g. <img slot="corner" … />).
+ */
+interface Props {
+  title?: string;
+  /** Palette color used for the border and glow. */
+  tone?: 'primary' | 'secondary' | 'accent' | 'light';
+  /** Heading level for the title. */
+  level?: 2 | 3;
+  class?: string;
+}
+const { title, tone = 'secondary', level = 2, class: className } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+const hasCorner = Astro.slots.has('corner');
+---
+<article class:list={['neon-card', `tone-${tone}`, className]}>
+  {hasCorner && <div class="corner"><slot name="corner" /></div>}
+  {title && <Heading class="title">{title}</Heading>}
+  <div class="body"><slot /></div>
+</article>
+
+<style>
+  .neon-card {
+    --neon: var(--color-secondary);
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--neon);
+    border-radius: 22px;
+    padding: 1.6rem 1.75rem 1.5rem;
+    box-shadow: 0 0 14px -4px color-mix(in srgb, var(--neon) 45%, transparent);
+  }
+  .tone-primary { --neon: var(--color-primary); }
+  .tone-secondary { --neon: var(--color-secondary); }
+  .tone-accent { --neon: var(--color-accent); }
+  .tone-light { --neon: var(--color-light); }
+
+  .title { margin: 0 0 .85rem; font-size: 1.2rem; }
+  .body :global(p:last-child) { margin-bottom: 0; }
+  .body :global(p) { font-size: .97rem; }
+
+  .corner {
+    position: absolute;
+    top: -22px;
+    right: -14px;
+    z-index: 1;
+    animation: float 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-7px) rotate(3deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .corner { animation: none; }
+  }
+</style>

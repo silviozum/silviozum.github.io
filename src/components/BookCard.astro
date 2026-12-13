@@ -1,0 +1,83 @@
+---
+/**
+ * Book card: small cover on the left, details on the right,
+ * rounded corners with a simple gray border.
+ *
+ * <BookCard book={entry.data} cover={importedImage} />
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Book {
+  title: string;
+  author: string;
+  publisher: string;
+  year?: number;
+  note?: string;
+  link?: string;
+}
+interface Props {
+  book: Book;
+  /** Local image (optimised at build) or a URL/path string. */
+  cover?: ImageMetadata | string;
+  /** Without the card chrome (no background, border or padding). */
+  plain?: boolean;
+  class?: string;
+}
+const { book: b, cover, plain = false, class: className } = Astro.props;
+const alt = `Cover of ${b.title}`;
+// Covers that aren't book-shaped (e.g. square audiobook art) are shown whole instead of cropped.
+const fitContain = typeof cover === 'object' && cover.width / cover.height > 0.8;
+---
+<article class:list={['book-card', { plain }, className]}>
+  <div class:list={['cover', { contain: fitContain }]}>
+    <span class="fallback" aria-hidden="true">{b.title}</span>
+    {typeof cover === 'object' && (
+      <Image src={cover} alt={alt} width={88} densities={[1, 2]} format="webp" loading="lazy" />
+    )}
+    {typeof cover === 'string' && <img src={cover} alt={alt} width="88" height="132" loading="lazy" />}
+  </div>
+  <div class="meta">
+    <h3>{b.link ? <a href={b.link} rel="noopener">{b.title}</a> : b.title}</h3>
+    <p class="author">{b.author}</p>
+    <p class="publisher">{b.publisher}{b.year && ` · ${b.year}`}</p>
+    {b.note && <p class="note">{b.note}</p>}
+  </div>
+</article>
+
+<style>
+  .book-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding: 1rem;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .book-card.plain { padding: 0; background: none; border: 0; border-radius: 0; }
+
+  .cover {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--primary-soft), var(--bg));
+    box-shadow: 0 6px 14px -8px rgb(0 0 0 / .6);
+  }
+  .cover img, .cover :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover.contain { background: #fff; }
+  .cover.contain :global(img) { object-fit: contain; }
+  .fallback {
+    position: absolute; inset: 0; display: grid; place-items: center; padding: .4rem;
+    text-align: center; font-size: .65rem; font-weight: 600; line-height: 1.2; color: var(--muted);
+  }
+
+  .meta h3 { font-size: .98rem; line-height: 1.3; margin: .1rem 0 0; }
+  .meta h3 a { color: var(--text); }
+  .author { font-size: .86rem; margin: .3rem 0 .1rem; }
+  .publisher { font-size: .78rem; color: var(--muted); margin: 0; }
+  .note { font-size: .82rem; color: var(--muted); margin: .55rem 0 0; line-height: 1.5; }
+</style>

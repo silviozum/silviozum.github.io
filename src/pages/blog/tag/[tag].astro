@@ -1,0 +1,31 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../components/PostList.astro';
+import { getPosts } from '../../../lib';
+import { slugify } from '../../../consts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+  return tags.map((tag) => ({
+    params: { tag: slugify(tag) },
+    props: { tag, tags, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+const { tag, tags, posts } = Astro.props;
+---
+<Base title={`${tag} — Blog`} description={`Articles tagged ${tag}.`}>
+  <p class="eyebrow">Blog · Tag</p>
+  <h1>{tag}</h1>
+  <div class="tags filter">
+    <a class="tag" href="/blog/">All</a>
+    {tags.map((t) => t === tag
+      ? <span class="tag active">{t}</span>
+      : <a class="tag" href={`/blog/tag/${slugify(t)}/`}>{t}</a>)}
+  </div>
+  <PostList posts={posts} />
+</Base>
+<style>
+  .filter { margin: 1.75rem 0 1.25rem; }
+  .active { background: var(--color-primary); color: var(--on-primary); }
+</style>

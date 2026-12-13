@@ -1,0 +1,74 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import BookCard from '../components/BookCard.astro';
+
+const books = await getCollection('books');
+
+// Covers live in src/assets/covers/<book id>.(jpg|png|webp) — downloaded once by
+// `npm run covers` — so the page never fetches anything remote while rendering.
+const localCovers = import.meta.glob<{ default: ImageMetadata }>('../assets/covers/*.{jpg,jpeg,png,webp}', { eager: true });
+const coverFor = (id: string, explicit?: string): ImageMetadata | string | undefined => {
+  if (explicit) return explicit;
+  const hit = Object.entries(localCovers).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === id);
+  return hit?.[1].default;
+};
+
+const byStatus = (status: string) =>
+  books.filter((b) => b.data.status === status).map((b) => ({ ...b, cover: coverFor(b.id, b.data.cover) }));
+
+const reading = byStatus('reading');
+const sections = [
+  { title: 'Read & recommended', icon: 'lucide:book-open-check', list: byStatus('read') },
+  { title: 'On my list', icon: 'lucide:bookmark', list: byStatus('to-read') },
+].filter((s) => s.list.length > 0);
+---
+<Base wide title="Books" description="Books I've read and recommend, and the ones on my reading list.">
+  <div class="top">
+    <header class="page-head">
+      <p class="eyebrow">Books</p>
+      <h1>Bookshelf</h1>
+      <p class="muted">Books that shaped how I build software and the ones waiting on the shelf.</p>
+    </header>
+
+    {reading.length > 0 && (
+      <section class="reading" aria-labelledby="reading-now">
+        <h2 id="reading-now" class="with-icon">
+          <Icon name="lucide:book-open" size={18} class="sec-icon" aria-hidden="true" />Reading now
+          <span class="count">{reading.length}</span>
+        </h2>
+        <div class="stack">
+          {reading.map((b) => <BookCard book={b.data} cover={b.cover} plain />)}
+        </div>
+      </section>
+    )}
+  </div>
+
+  {sections.map((s) => (
+    <section>
+      <h2 class="with-icon"><Icon name={s.icon} size={22} class="sec-icon" aria-hidden="true" />{s.title} <span class="count">{s.list.length}</span></h2>
+      <div class="grid">
+        {s.list.map((b) => <BookCard book={b.data} cover={b.cover} />)}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  /* Title on the left, "Reading now" on the right; stacks on small screens. */
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem 3.5rem; align-items: start; }
+  .page-head { max-width: 46rem; }
+  .page-head p:last-child { margin-bottom: 0; }
+  .reading h2 { font-size: 1.1rem; margin: 0 0 1rem; }
+  .stack { display: grid; gap: 1.25rem; }
+
+  .sec-icon { color: var(--color-accent); }
+  .count { font-size: .85rem; color: var(--muted); font-weight: 400; margin-left: .35rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.25rem; }
+
+  @media (max-width: 860px) {
+    .top { grid-template-columns: 1fr; }
+  }
+</style>

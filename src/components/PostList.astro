@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import { formatDate, slugify } from '../consts';
+interface Props { posts: CollectionEntry<'blog'>[]; compact?: boolean }
+const { posts, compact = false } = Astro.props;
+---
+{posts.length === 0 ? <p class="muted">No posts yet.</p> : (
+  <ul class:list={['posts', { compact }]}>
+    {posts.map((p) => (
+      <li>
+        <time class="eyebrow with-icon" datetime={p.data.date.toISOString()}><Icon name="lucide:calendar" size={13} aria-hidden="true" />{formatDate(p.data.date)}</time>
+        <h3><a href={`/blog/${p.id}/`}>{p.data.title}</a></h3>
+        <p class="muted">{p.data.description}</p>
+        {!compact && (
+          <div class="tags">
+            {p.data.tags.map((t) => <a class="tag" href={`/blog/tag/${slugify(t)}/`}>{t}</a>)}
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+)}
+<style>
+  .posts { list-style: none; padding: 0; margin: 0; }
+  .posts li { padding: 1.4rem 0; border-bottom: 1px solid var(--border); }
+  .posts li:first-child { padding-top: .25rem; }
+  h3 { font-size: 1.15rem; margin: .3rem 0 .35rem; }
+  h3 a { color: var(--text); }
+  p { margin-bottom: .75rem; font-size: .95rem; }
+  .compact li { padding: 1rem 0; }
+  .compact li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .compact h3 { font-size: 1rem; }
+  .compact p { font-size: .87rem; margin: 0; }
+</style>

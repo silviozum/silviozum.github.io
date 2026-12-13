@@ -1,0 +1,92 @@
+---
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/global.css';
+import { Icon } from 'astro-icon/components';
+import { SITE, NAV, LINKS } from '../consts';
+
+interface Props { title?: string; description?: string; type?: 'website' | 'article'; wide?: boolean }
+const { title, description = SITE.description, type = 'website', wide = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${SITE.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — Blog`} href="/rss.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline>
+      // Enable scroll-reveal before first paint (avoids a flash of visible content).
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('reveal-ready');
+      }
+    </script>
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container wide bar">
+        <a class="brand" href="/">silvio<span>.freitas</span></a>
+        <nav aria-label="Main">
+          {NAV.map((n) => (
+            <a class="with-icon" href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}><Icon name={n.icon} size={16} aria-hidden="true" />{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main" class:list={['container', { wide }]}>
+      <slot />
+    </main>
+    <footer class="container wide site-footer">
+      <span class="signature">
+        <img src="/img/blush.gif" alt="" width="32" height="32" loading="lazy" />
+        <span>© {new Date().getFullYear()} {SITE.name}</span>
+      </span>
+      <span class="links">
+        {LINKS.map((l) => <a class="with-icon" href={l.href} rel="me noopener"><Icon name={l.icon} size={15} aria-hidden="true" />{l.label}</a>)}
+      </span>
+    </footer>
+    <script>
+      if (document.documentElement.classList.contains('reveal-ready')) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+          }
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+        document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(180%) blur(12px); background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--border); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 3.75rem; }
+  .brand { font-weight: 700; color: var(--text); font-size: .95rem; }
+  .brand span { color: var(--color-secondary); }
+  .brand:hover { text-decoration: none; }
+  nav { display: flex; gap: 1.4rem; }
+  @media (max-width: 420px) { nav :global([data-icon]) { display: none; } }
+  nav a { color: var(--muted); font-size: .92rem; font-weight: 500; }
+  nav a:hover { color: var(--text); text-decoration: none; }
+  nav a[aria-current='page'] { color: var(--color-light); box-shadow: inset 0 -2px 0 var(--color-accent); }
+  main { padding: 3.5rem 1.25rem 4rem; min-height: calc(100vh - 10rem); }
+  .site-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; padding-top: 1.5rem; padding-bottom: 2.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+  .signature { display: inline-flex; align-items: center; gap: .65rem; }
+  .signature img { image-rendering: pixelated; }
+  .links { display: flex; gap: 1.1rem; }
+  .links a { color: var(--muted); }
+  .links a:hover { color: var(--text); }
+</style>
