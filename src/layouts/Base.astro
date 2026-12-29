@@ -78,9 +78,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   .brand span { color: var(--color-secondary); }
   .brand:hover { text-decoration: none; }
   nav { display: flex; gap: 1.4rem; }
-  @media (max-width: 420px) { nav :global([data-icon]) { display: none; } }
   nav a { color: var(--muted); font-size: .92rem; font-weight: 500; }
   nav a:hover { color: var(--text); text-decoration: none; }
+  @media (max-width: 480px) {
+    nav { gap: .6rem; }
+    nav a { font-size: .82rem; }
+    nav :global([data-icon]) { display: none; }
+  }
   nav a[aria-current='page'] { color: var(--color-light); box-shadow: inset 0 -2px 0 var(--color-accent); }
   main { padding: 3.5rem 1.25rem 4rem; min-height: calc(100vh - 10rem); }
   .site-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; padding-top: 1.5rem; padding-bottom: 2.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }

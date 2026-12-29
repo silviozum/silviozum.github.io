@@ -15,6 +15,7 @@ export const NAV = [
   { label: 'About', href: '/', icon: 'lucide:user' },
   { label: 'Books', href: '/books/', icon: 'lucide:library' },
   { label: 'Blog', href: '/blog/', icon: 'lucide:pen-line' },
+  { label: 'Weekly', href: '/weekly/', icon: 'lucide:newspaper' },
 ];
 
 export const slugify = (s: string) =>

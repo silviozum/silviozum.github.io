@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getWeeklies } from '../../lib';
+
+const editions = await getWeeklies();
+---
+<Base title="Weekly" description="A weekly digest of platform engineering and AI platform engineering news, curated with Claude.">
+  <p class="eyebrow">Weekly</p>
+  <h1>Platform Engineer Digest</h1>
+  <p class="muted intro">News, articles and roles in platform engineering and AI platforms. Compiled every Monday by a Claude scheduled task, in Portuguese.</p>
+  <PostList posts={editions} empty="The first edition is coming soon." lang="pt-BR" />
+</Base>
+<style>
+  .intro { margin-bottom: 2.25rem; }
+</style>

@@ -12,7 +12,14 @@ npm run dev      # http://localhost:4321
 npm run build    # outputs to dist/
 ```
 
+## Front-end guide
+
+Colors, typography, icons, components and page layouts are documented in [docs/FRONTEND.md](docs/FRONTEND.md).
+Read it before creating a new page or component.
+
 ## Write a blog post
+
+Posts are drafted in Notion first and mirrored here: see [docs/NOTION-WORKFLOW.md](docs/NOTION-WORKFLOW.md).
 
 Create `src/content/blog/<slug>.md`:
 
@@ -29,6 +36,10 @@ Content in Markdown…
 ```
 
 Allowed tags live in `TAGS` in `src/content.config.ts` — add new ones there.
+
+## Weekly digest
+
+Editions live in `src/content/weekly/<YYYY-MM-DD>.md`: see [docs/WEEKLY.md](docs/WEEKLY.md).
 
 ## Add a book
 

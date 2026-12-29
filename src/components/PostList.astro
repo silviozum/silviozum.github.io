@@ -2,17 +2,22 @@
 import type { CollectionEntry } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import { formatDate, slugify } from '../consts';
-interface Props { posts: CollectionEntry<'blog'>[]; compact?: boolean }
-const { posts, compact = false } = Astro.props;
+interface Props {
+  posts: CollectionEntry<'blog' | 'weekly'>[];
+  compact?: boolean;
+  empty?: string;
+  lang?: string; // language of the titles/descriptions, when it differs from the page
+}
+const { posts, compact = false, empty = 'No posts yet.', lang } = Astro.props;
 ---
-{posts.length === 0 ? <p class="muted">No posts yet.</p> : (
+{posts.length === 0 ? <p class="muted">{empty}</p> : (
   <ul class:list={['posts', { compact }]}>
     {posts.map((p) => (
       <li>
         <time class="eyebrow with-icon" datetime={p.data.date.toISOString()}><Icon name="lucide:calendar" size={13} aria-hidden="true" />{formatDate(p.data.date)}</time>
-        <h3><a href={`/blog/${p.id}/`}>{p.data.title}</a></h3>
-        <p class="muted">{p.data.description}</p>
-        {!compact && (
+        <h3 lang={lang}><a href={`/${p.collection}/${p.id}/`}>{p.data.title}</a></h3>
+        <p class="muted" lang={lang}>{p.data.description}</p>
+        {!compact && 'tags' in p.data && (
           <div class="tags">
             {p.data.tags.map((t) => <a class="tag" href={`/blog/tag/${slugify(t)}/`}>{t}</a>)}
           </div>

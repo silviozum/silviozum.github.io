@@ -24,6 +24,17 @@ const blog = defineCollection({
   }),
 });
 
+// Editions of the "Platform Engineer weekly Digest" (see docs/WEEKLY.md). File name = edition date.
+const weekly = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/weekly' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    draft: z.boolean().default(false),
+  }),
+});
+
 const books = defineCollection({
   loader: file('./src/data/books.yaml'),
   schema: z.object({
@@ -39,4 +50,4 @@ const books = defineCollection({
   }),
 });
 
-export const collections = { blog, books };
+export const collections = { blog, weekly, books };
